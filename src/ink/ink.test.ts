@@ -119,6 +119,13 @@ describe("ink recognition and geometry", () => {
 			return [40 + 30 * Math.cos(a) * (1 + 0.04 * Math.sin(5 * a)), 40 + 28 * Math.sin(a)] as [number, number];
 		});
 		expect(recognizeShape(small)?.kind).toBe("ellipse");
+		// A slanted, trapezoid-ish box whose last side stops 35 % short of the start → an upright rectangle.
+		const slanted = dense([[0, 0], [200, 25], [185, 210], [12, 185], [8, 75]], 120);
+		const box = recognizeShape(slanted);
+		expect(box?.kind).toBe("rectangle");
+		expect(box?.points).toHaveLength(5);
+		// Three sides only (an open "U") is not a box.
+		expect(recognizeShape(dense([[0, 0], [0, 200], [200, 200], [200, 0]], 120))).toBeNull();
 		expect(recognizeShape(dense([[0, 0], [120, 10], [50, 110], [2, 3]], 150))?.kind).toBe("triangle");
 		expect(recognizeShape(dense([[0, 0], [60, 80], [100, 0], [30, 90], [90, 60], [0, 30], [70, 10], [0, 0]], 80))).toBeNull();
 	});

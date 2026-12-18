@@ -74,7 +74,10 @@ export function recognizeShape(input: [number, number][]): RecognizedShape | nul
 		const d = distance(points[j], first);
 		if (d < gap) [gap, end] = [d, j];
 	}
-	if (gap > diagonal * 0.2) return null;
+	// Up to 30 % of the diagonal may stay open (about 40 % of a square's last side): the hold
+	// gesture is deliberate, and a box left a little open should still snap. An open "U" (three
+	// sides only) is about 70 % open and stays a stroke.
+	if (gap > diagonal * 0.3) return null;
 	return closedShape(points.slice(0, end + 1));
 }
 
