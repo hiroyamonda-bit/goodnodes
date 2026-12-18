@@ -55,7 +55,7 @@ export interface GoodNodesSettings {
 }
 
 export const DEFAULT_SETTINGS: GoodNodesSettings = {
-	penColor: "#1e1e1e",
+	penColor: "#404040",
 	penWidth: 2,
 	penWidths: [1, 2, 4],
 	customColors: {
@@ -73,10 +73,10 @@ export const DEFAULT_SETTINGS: GoodNodesSettings = {
 	eraserMode: "stroke",
 	eraserHighlighterOnly: false,
 	drawAndHold: true,
-	canvasPenColor: "#1e1e1e",
+	canvasPenColor: "#404040",
 	canvasPenWidth: 2,
 	canvasFingerDrawing: "auto",
-	canvasTextColor: "#1e1e1e",
+	canvasTextColor: "#404040",
 	canvasTextSize: 20,
 	canvasTextFont: 5,
 	canvasTextAlign: "left",
@@ -90,7 +90,7 @@ export const DEFAULT_SETTINGS: GoodNodesSettings = {
 	pdfPageDirection: "horizontal",
 	imageFolder: "",
 	shapeKind: "rectangle",
-	shapeColor: "#1e1e1e",
+	shapeColor: "#404040",
 	showDebugRibbon: false,
 	library: [],
 };
@@ -221,10 +221,10 @@ export type ColorKey = "pen" | "highlighter" | "text" | "shapes";
 
 /** Three fixed colors per tool; two more are the user's own (`customColors`). */
 export const BASIC_COLORS: Record<ColorKey, string[]> = {
-	pen: ["#1e1e1e", "#1971c2", "#e03131"],
+	pen: ["#404040", "#1971c2", "#e03131"],
 	highlighter: ["#ffd43b", "#69db7c", "#74c0fc"],
-	text: ["#1e1e1e", "#1971c2", "#e03131"],
-	shapes: ["#1e1e1e", "#1971c2", "#e03131"],
+	text: ["#404040", "#1971c2", "#e03131"],
+	shapes: ["#404040", "#1971c2", "#e03131"],
 };
 
 export function colorKey(tool: string): ColorKey {

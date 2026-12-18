@@ -13,6 +13,10 @@ export default class GoodNodesPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		const saved = ((await this.loadData()) as Partial<GoodNodesSettings> | null) ?? {};
+		// Fork: the basic "black" is a dark grey (#404040) – pure #1e1e1e looked too harsh on
+		// slides. Move a saved old black to the new one so the grey is in use right away.
+		for (const key of ["penColor", "canvasPenColor", "canvasTextColor", "shapeColor"] as const)
+			if (saved[key]?.toLowerCase() === "#1e1e1e") saved[key] = "#404040";
 		this.settings = { ...DEFAULT_SETTINGS, ...saved };
 		// Custom colors: saved ones, else the color in use (if it isn't a basic one), then defaults.
 		const custom = (key: ColorKey, current: string | undefined) => {
