@@ -30,7 +30,7 @@ import { insertPdfIntoCanvas } from "./insertPdf";
 import { GoodNodesToolbar, type ToolbarTool, type ToolbarShape } from "../toolbar/GoodNodesToolbar";
 import { pointInPolygon } from "../ink/lasso";
 import { rememberToolColor, toolColors } from "../settings";
-import { recognizeShape, type RecognizedShape } from "../ink/shapes";
+import { densify, recognizeShape, type RecognizedShape } from "../ink/shapes";
 
 interface PenChoice {
 	color: string;
@@ -815,8 +815,11 @@ export class CanvasView extends TextFileView {
 			// (like the PDF notebook): Excalidraw's history then still holds exactly one
 			// step for it, so Undo removes the shape. Swapping in a new element outside the
 			// history made Undo skip it and remove the previous stroke instead.
-			const xs = shape.points.map((p) => p[0]),
-				ys = shape.points.map((p) => p[1]);
+			// Dense points: Excalidraw draws freedraw with perfect-freehand smoothing, which bent a
+			// 5-point box into an open leaf shape (same fix as the PDF notebook).
+			const pts = densify(shape.points, 1);
+			const xs = pts.map((p) => p[0]),
+				ys = pts.map((p) => p[1]);
 			const x = Math.min(...xs),
 				y = Math.min(...ys);
 			const snapped = {
@@ -825,8 +828,8 @@ export class CanvasView extends TextFileView {
 				y,
 				width: Math.max(1, Math.max(...xs) - x),
 				height: Math.max(1, Math.max(...ys) - y),
-				points: shape.points.map(([px, py]) => [px - x, py - y] as [number, number]),
-				pressures: shape.points.map(() => 0.5),
+				points: pts.map(([px, py]) => [px - x, py - y] as [number, number]),
+				pressures: pts.map(() => 0.5),
 				simulatePressure: false,
 				version: element.version + 1,
 				versionNonce: Math.floor(Math.random() * 2 ** 31),
