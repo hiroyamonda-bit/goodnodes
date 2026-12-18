@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recognizeShape, shapePoints } from "./shapes";
+import { densify, recognizeShape, shapePoints } from "./shapes";
 import { boundsOf, pointInPolygon, strokesInLasso, transformStrokes } from "./lasso";
 import { splitStrokesByEraser } from "../pdf/eraser";
 import type { InkStroke } from "../pdf/model";
@@ -124,6 +124,10 @@ describe("ink recognition and geometry", () => {
 		const box = recognizeShape(slanted);
 		expect(box?.kind).toBe("rectangle");
 		expect(box?.points).toHaveLength(5);
+		// Snapped shapes are drawn as dense points so pen smoothing cannot cut corners or leave a gap.
+		const drawn = densify(box!.points);
+		expect(drawn.length).toBeGreaterThan(100);
+		expect(drawn[0]).toEqual(drawn[drawn.length - 1]);
 		// Three sides only (an open "U") is not a box.
 		expect(recognizeShape(dense([[0, 0], [0, 200], [200, 200], [200, 0]], 120))).toBeNull();
 		expect(recognizeShape(dense([[0, 0], [120, 10], [50, 110], [2, 3]], 150))?.kind).toBe("triangle");

@@ -41,11 +41,21 @@ export function shapePoints(kind: ToolbarShape, a: [number, number], b: [number,
 			(x1 + x2) / 2 + ((x2 - x1) / 2) * Math.cos((i * Math.PI * 2) / 64),
 			(y1 + y2) / 2 + ((y2 - y1) / 2) * Math.sin((i * Math.PI * 2) / 64),
 		]);
+	return densify(points);
+}
+
+/**
+ * Points every `step` units along a polyline. Pen strokes are smoothed (perfect-freehand
+ * streamline), which pulls a stroke made of only a few corner points off its corners and
+ * short of its end; dense points keep a snapped shape square and closed.
+ */
+export function densify(points: [number, number][], step = 4): [number, number][] {
+	if (!points.length) return [];
 	const dense: [number, number][] = [points[0]];
 	for (let i = 1; i < points.length; i++) {
 		const prev = points[i - 1],
 			next = points[i],
-			steps = Math.max(1, Math.ceil(Math.hypot(next[0] - prev[0], next[1] - prev[1]) / 4));
+			steps = Math.max(1, Math.ceil(Math.hypot(next[0] - prev[0], next[1] - prev[1]) / step));
 		for (let j = 1; j <= steps; j++) {
 			const t = j / steps;
 			dense.push([prev[0] + (next[0] - prev[0]) * t, prev[1] + (next[1] - prev[1]) * t]);

@@ -1,6 +1,6 @@
 {
   "name": "goodnodes",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "GoodNotes-style handwriting for Obsidian: infinite canvas and PDF notebooks, pen draws, fingers pan & zoom.",
   "main": "main.js",
   "private": true,
