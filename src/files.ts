@@ -1,4 +1,25 @@
-import { App, TFolder, normalizePath } from "obsidian";
+import { App, TFile, TFolder, normalizePath } from "obsidian";
+
+/**
+ * Write a text file through the vault API, so Obsidian (and sync plugins that list
+ * vault.getFiles(), e.g. OneDrive Quick Sync on iPad) see the change at once.
+ * vault.adapter.write alone is invisible to the vault index on iOS until Obsidian
+ * restarts, so handwriting only reached other devices after a restart.
+ */
+export async function writeVaultText(app: App, path: string, data: string): Promise<void> {
+	const normalized = normalizePath(path);
+	const file = app.vault.getAbstractFileByPath(normalized);
+	if (file instanceof TFile) return app.vault.modify(file, data);
+	if (!file) {
+		try {
+			await app.vault.create(normalized, data);
+			return;
+		} catch {
+			/* On disk but not indexed yet (written by another plugin): fall back below. */
+		}
+	}
+	await app.vault.adapter.write(normalized, data);
+}
 
 /**
  * Open the OS file picker (Files app / camera on iPad). Resolves with the picked

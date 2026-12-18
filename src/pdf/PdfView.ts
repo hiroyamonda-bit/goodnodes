@@ -31,7 +31,7 @@ import { parseSidecar, serializeSidecar } from "./sidecar";
 import { deleteSidecarPage, insertSidecarPages } from "./page-ops";
 import { drawPaperTemplate } from "../notebook/paper";
 import type { NotebookMeta } from "../notebook";
-import { pickFiles } from "../files";
+import { pickFiles, writeVaultText } from "../files";
 import { GoodNodesToolbar, type ToolbarTool } from "../toolbar/GoodNodesToolbar";
 import { rememberToolColor, toolColors } from "../settings";
 import "./pdf.css";
@@ -2722,7 +2722,7 @@ export class PdfNotebookView extends FileView {
 			return;
 		}
 		try {
-			await this.app.vault.adapter.write(this.sidecarPath, serialized);
+			await writeVaultText(this.app, this.sidecarPath, serialized);
 			this.lastSerialized = serialized;
 			if (revision === this.revision) this.dirty = false;
 			else this.scheduleSave();

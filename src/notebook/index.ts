@@ -1,6 +1,6 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import { App, Modal, TFile, TFolder } from "obsidian";
-import { availablePath } from "../files";
+import { availablePath, writeVaultText } from "../files";
 import type GoodNodesPlugin from "../main";
 import { drawPaperTemplate, templateShapes } from "./paper";
 import "./notebook.css";
@@ -90,7 +90,7 @@ export async function createNotebook(
 			cover: options.cover,
 		},
 	};
-	await plugin.app.vault.adapter.write(`${saved.path}.goodnodes.json`, JSON.stringify(sidecar));
+	await writeVaultText(plugin.app, `${saved.path}.goodnodes.json`, JSON.stringify(sidecar));
 	return saved;
 }
 
@@ -118,7 +118,7 @@ export async function createNotebookFromImages(
 		availablePath(plugin.app, folder, title, "pdf"),
 		toArrayBuffer(await pdf.save()),
 	);
-	await plugin.app.vault.adapter.write(
+	await writeVaultText(plugin.app, 
 		`${saved.path}.goodnodes.json`,
 		JSON.stringify({
 			type: "goodnodes-pdf",
