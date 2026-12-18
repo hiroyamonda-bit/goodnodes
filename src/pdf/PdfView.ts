@@ -153,6 +153,12 @@ export class PdfNotebookView extends FileView {
 	private activeStroke: { pointerId: number; page: number; points: InkPoint[]; tool: Tool } | null = null;
 	private holdTimer: number | null = null;
 	private snapped = false;
+	/**
+	 * Where the draw-and-hold timer was last restarted (page coordinates). A pencil held
+	 * still on an iPad keeps sending tiny pointermove events (pressure, sub-pixel jitter);
+	 * only real movement restarts the timer, as on the whiteboard.
+	 */
+	private holdAnchor: [number, number] | null = null;
 	/** Lasso selection; `display` is its box in displayed (rotated) page units. */
 	private selected: {
 		page: number;
@@ -1343,6 +1349,7 @@ export class PdfNotebookView extends FileView {
 		if (!hit) return;
 		this.activeStroke = { pointerId: event.pointerId, page: hit[0], points: [hit[1]], tool: this.toolState.tool };
 		this.snapped = false;
+		this.holdAnchor = [hit[1][0], hit[1][1]];
 		if (this.toolState.tool === "pen" && this.plugin.settings.drawAndHold) {
 			this.holdTimer = window.setTimeout(() => {
 				const active = this.activeStroke;
@@ -1402,7 +1409,12 @@ export class PdfNotebookView extends FileView {
 			const hit = this.pageAt(item);
 			if (hit && hit[0] === this.activeStroke.page) this.activeStroke.points.push(hit[1]);
 		}
-		if (this.activeStroke.tool === "pen" && this.plugin.settings.drawAndHold && !this.snapped) {
+		const newest = this.activeStroke.points[this.activeStroke.points.length - 1];
+		const moved =
+			!this.holdAnchor ||
+			Math.hypot(newest[0] - this.holdAnchor[0], newest[1] - this.holdAnchor[1]) * this.pageScale * this.zoom > 3;
+		if (this.activeStroke.tool === "pen" && this.plugin.settings.drawAndHold && !this.snapped && moved) {
+			this.holdAnchor = [newest[0], newest[1]];
 			if (this.holdTimer !== null) window.clearTimeout(this.holdTimer);
 			const pointerId = this.activeStroke.pointerId,
 				page = this.activeStroke.page;

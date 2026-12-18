@@ -70,6 +70,58 @@ describe("ink recognition and geometry", () => {
 			]),
 		).toBeNull();
 	});
+	it("recognizes hand-drawn shapes: a big wobbly circle and a wobbly square with rounded corners", () => {
+		// Big circle, radius wobbling ±6 %, ending a little past the start (overshoot).
+		const circle = Array.from({ length: 220 }, (_, i) => {
+			const a = (i / 200) * Math.PI * 2;
+			const r = 150 * (1 + 0.06 * Math.sin(a * 3) + 0.02 * Math.sin(a * 11));
+			return [300 + r * Math.cos(a), 300 + r * Math.sin(a)] as [number, number];
+		});
+		expect(recognizeShape(circle)?.kind).toBe("ellipse");
+		// Square drawn by hand: dense samples, edges bowing ±3 %, rounded corners.
+		const corners: [number, number][] = [
+			[0, 0],
+			[200, 0],
+			[200, 200],
+			[0, 200],
+		];
+		const square: [number, number][] = [];
+		for (let c = 0; c < 4; c++) {
+			const [a, b] = [corners[c], corners[(c + 1) % 4]];
+			for (let t = 0; t < 1; t += 0.02) {
+				const bow = 6 * Math.sin(Math.PI * t) * (c % 2 ? 1 : -1);
+				const nx = -(b[1] - a[1]) / 200,
+					ny = (b[0] - a[0]) / 200;
+				const ease = t < 0.08 ? 4 * (0.08 - t) : 0; // corner rounding
+				square.push([a[0] + (b[0] - a[0]) * t + nx * (bow + ease), a[1] + (b[1] - a[1]) * t + ny * (bow + ease)]);
+			}
+		}
+		square.push([1, 2]);
+		expect(recognizeShape(square)?.kind).toBe("rectangle");
+		// A clean square must not be taken for an ellipse.
+		const clean: [number, number][] = [];
+		for (let c = 0; c < 4; c++)
+			for (let t = 0; t < 1; t += 0.05) {
+				const [a, b] = [corners[c], corners[(c + 1) % 4]];
+				clean.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+			}
+		clean.push([0, 0]);
+		expect(recognizeShape(clean)?.kind).toBe("rectangle");
+		// Dense pencil strokes (240 Hz, drawn slowly): a small circle stopping just short of the
+		// start, a triangle, and a scribble that must stay a scribble.
+		const dense = (pts: [number, number][], steps: number): [number, number][] =>
+			pts.slice(1).flatMap((b, k) => {
+				const a = pts[k];
+				return Array.from({ length: steps }, (_, s) => [a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps] as [number, number]);
+			});
+		const small = Array.from({ length: 900 }, (_, i) => {
+			const a = (i / 900) * Math.PI * 1.93;
+			return [40 + 30 * Math.cos(a) * (1 + 0.04 * Math.sin(5 * a)), 40 + 28 * Math.sin(a)] as [number, number];
+		});
+		expect(recognizeShape(small)?.kind).toBe("ellipse");
+		expect(recognizeShape(dense([[0, 0], [120, 10], [50, 110], [2, 3]], 150))?.kind).toBe("triangle");
+		expect(recognizeShape(dense([[0, 0], [60, 80], [100, 0], [30, 90], [90, 60], [0, 30], [70, 10], [0, 0]], 80))).toBeNull();
+	});
 	it("selects by point fraction, reports bounds, and transforms with fresh ids", () => {
 		const a = stroke("a", [
 				[2, 2, 0.5],
