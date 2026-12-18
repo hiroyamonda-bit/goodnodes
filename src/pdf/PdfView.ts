@@ -1356,7 +1356,7 @@ export class PdfNotebookView extends FileView {
 				if (!active || active.pointerId !== event.pointerId || active.points.length < 5) return;
 				const shape = recognizeShape(active.points.map(([x, y]) => [x, y]));
 				if (shape) {
-					active.points = densify(shape.points).map(([x, y]) => [x, y, 0.5]);
+					active.points = densify(shape.points, 1).map(([x, y]) => [x, y, 0.5]);
 					this.snapped = true;
 					this.drawLive(active.page);
 				}
@@ -1423,7 +1423,7 @@ export class PdfNotebookView extends FileView {
 				if (!active || active.pointerId !== pointerId || active.points.length < 5) return;
 				const shape = recognizeShape(active.points.map(([x, y]) => [x, y]));
 				if (shape) {
-					active.points = densify(shape.points).map(([x, y]) => [x, y, 0.5]);
+					active.points = densify(shape.points, 1).map(([x, y]) => [x, y, 0.5]);
 					this.snapped = true;
 					this.drawLive(page);
 				}
